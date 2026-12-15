@@ -1,9 +1,10 @@
-const CACHE_NAME = 'couple-packing-v1';
+const CACHE_NAME = 'couple-packing-v2';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './templates.js',
+  './sync.js',
   './app.js',
   './manifest.json',
   './icon.svg'

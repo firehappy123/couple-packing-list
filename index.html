@@ -29,6 +29,10 @@
       </button>
 
       <div class="top-actions">
+        <button id="btnSync" class="sync-pill offline" type="button" title="双人云同步" aria-label="双人云同步">
+          <span class="sync-dot"></span>
+          <span id="syncPillText">云同步</span>
+        </button>
         <button id="btnShare" class="icon-btn" type="button" title="分享 / 导出 / 导入" aria-label="分享与导入">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
@@ -355,10 +359,61 @@
     </form>
   </div>
 
+  <!-- 6. 双人云同步弹窗 -->
+  <div id="syncModal" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3>☁️ 双人云同步</h3>
+      <button class="close-btn" data-close-modal type="button" aria-label="关闭">✕</button>
+    </div>
+    <form id="syncForm" class="sheet-body">
+      <div class="sync-status-box">
+        <span class="sync-dot" id="syncModalDot"></span>
+        <span id="syncModalStatus">当前未开启云同步（数据仅保存在本机）</span>
+      </div>
+
+      <div class="form-group">
+        <label for="syncRoomCode">专属房间暗号（两人填一样的即可同步）</label>
+        <input id="syncRoomCode" type="text" required placeholder="例如：my-trip-520（建议复杂一点）" maxlength="40" autocomplete="off" />
+      </div>
+
+      <details id="syncServerDetails" class="sync-details" open>
+        <summary>云端服务器配置（Supabase 免费版）</summary>
+        <div class="sync-details-body">
+          <div class="form-group">
+            <label for="syncUrl">Project URL</label>
+            <input id="syncUrl" type="text" placeholder="https://xxxxxx.supabase.co" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="syncKey">Anon Public Key</label>
+            <input id="syncKey" type="text" placeholder="eyJhbGciOiJIUzI1NiIs..." autocomplete="off" />
+          </div>
+        </div>
+      </details>
+
+      <p class="share-desc">
+        开启后，你勾选或修改清单会自动同步到云端，对方手机每 4 秒自动刷新，无需手动导出导入。
+      </p>
+
+      <div class="sheet-footer" id="syncDisconnectedActions">
+        <button type="submit" class="primary-btn flex-1">开启 / 加入暗号房间</button>
+      </div>
+
+      <div class="sync-connected-actions hidden" id="syncConnectedActions">
+        <div class="btn-row">
+          <button type="button" id="btnSyncPullNow" class="primary-btn flex-1">立即拉取最新</button>
+          <button type="button" id="btnSyncPushNow" class="secondary-btn flex-1">本机覆盖云端</button>
+        </div>
+        <button type="button" id="btnSyncDisconnect" class="danger-btn full-width">退出云同步房间</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Toast 轻提示 -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="./templates.js"></script>
+  <script src="./sync.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

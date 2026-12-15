@@ -102,9 +102,12 @@
     modalCategory: 'misc'
   };
 
-  const saveState = () => {
+  const saveState = (skipSync = false) => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!skipSync && window.CloudSync) {
+        window.CloudSync.schedulePush();
+      }
     } catch (e) {
       showToast('本地存储空间不足，保存失败');
     }
@@ -610,6 +613,7 @@
 
     // 顶部栏
     document.getElementById('btnTripSwitcher').addEventListener('click', () => switchTab('trips'));
+    document.getElementById('btnSync').addEventListener('click', openSyncModal);
     document.getElementById('btnShare').addEventListener('click', () => {
       document.getElementById('importCodeInput').value = '';
       openModal('shareModal');
@@ -1040,6 +1044,116 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeAllModals();
     });
+
+    // 云同步表单与操作
+    document.getElementById('syncForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!window.CloudSync) return;
+      const roomCode = document.getElementById('syncRoomCode').value.trim();
+      const url = document.getElementById('syncUrl').value.trim();
+      const anonKey = document.getElementById('syncKey').value.trim();
+      try {
+        const res = await window.CloudSync.connectRoom({ url, anonKey, roomCode, mode: 'auto' });
+        refreshSyncModalUI();
+        closeAllModals();
+        showToast(
+          res.action === 'pulled'
+            ? `已加入房间「${res.roomCode}」并拉取云端清单`
+            : `已创建房间「${res.roomCode}」并上传本机清单`
+        );
+      } catch (err) {
+        showToast(err.message || '连接云端失败，请检查配置');
+      }
+    });
+
+    document.getElementById('btnSyncPullNow').addEventListener('click', async () => {
+      if (!window.CloudSync) return;
+      const updated = await window.CloudSync.pullIfChanged(true);
+      showToast(updated ? '已拉取云端最新清单' : '当前已是最新数据');
+    });
+
+    document.getElementById('btnSyncPushNow').addEventListener('click', async () => {
+      if (!window.CloudSync) return;
+      if (!confirm('确定用当前手机的数据覆盖云端房间吗？')) return;
+      try {
+        await window.CloudSync.pushNow(state);
+        showToast('已用本机数据覆盖云端');
+      } catch (err) {
+        showToast(err.message || '上传失败');
+      }
+    });
+
+    document.getElementById('btnSyncDisconnect').addEventListener('click', () => {
+      if (!window.CloudSync) return;
+      window.CloudSync.disconnect();
+      refreshSyncModalUI();
+      showToast('已退出云同步，转为仅本机保存');
+    });
+  };
+
+  let lastSyncStatus = { status: 'offline', text: '未开启云同步' };
+
+  const updateSyncStatusUI = (status, text) => {
+    lastSyncStatus = { status, text };
+    const pill = document.getElementById('btnSync');
+    const pillText = document.getElementById('syncPillText');
+    if (pill) {
+      pill.className = `sync-pill ${status}`;
+      pillText.textContent = status === 'connected' ? '已同步' : status === 'syncing' ? '同步中' : status === 'error' ? '异常' : '云同步';
+    }
+    const modalDot = document.getElementById('syncModalDot');
+    const modalStatus = document.getElementById('syncModalStatus');
+    if (modalDot && modalStatus) {
+      modalDot.className = `sync-dot ${status}`;
+      modalStatus.textContent =
+        status === 'offline' ? '当前未开启云同步（数据仅保存在本机）' : text;
+    }
+  };
+
+  const refreshSyncModalUI = () => {
+    if (!window.CloudSync) return;
+    const cfg = window.CloudSync.getConfig();
+    document.getElementById('syncRoomCode').value = cfg.roomCode || '';
+    document.getElementById('syncUrl').value = cfg.url || '';
+    document.getElementById('syncKey').value = cfg.anonKey || '';
+    const details = document.getElementById('syncServerDetails');
+    if (window.CloudSync.hasDefaultServer() || (cfg.url && cfg.anonKey)) {
+      details.removeAttribute('open');
+    } else {
+      details.setAttribute('open', '');
+    }
+    document.getElementById('syncDisconnectedActions').classList.toggle('hidden', cfg.enabled);
+    document.getElementById('syncConnectedActions').classList.toggle('hidden', !cfg.enabled);
+    updateSyncStatusUI(lastSyncStatus.status, lastSyncStatus.text);
+  };
+
+  const openSyncModal = () => {
+    refreshSyncModalUI();
+    openModal('syncModal');
+  };
+
+  const initCloudSync = () => {
+    if (!window.CloudSync) return;
+    window.CloudSync.init({
+      getState: () => state,
+      applyRemoteState: (remoteData) => {
+        if (!remoteData || !Array.isArray(remoteData.trips) || remoteData.trips.length === 0) return;
+        state = {
+          settings: Object.assign(
+            { meName: '我', meEmoji: '👦', herName: '女朋友', herEmoji: '👧' },
+            remoteData.settings || {}
+          ),
+          trips: remoteData.trips,
+          customTemplates: Array.isArray(remoteData.customTemplates) ? remoteData.customTemplates : [],
+          activeTripId: remoteData.trips.some((t) => t.id === state.activeTripId)
+            ? state.activeTripId
+            : remoteData.activeTripId || remoteData.trips[0].id
+        };
+        saveState(true);
+        renderAll();
+      },
+      onStatusChange: updateSyncStatusUI
+    });
   };
 
   // 注册 PWA Service Worker（仅在 http/https 下启用，双击 file:// 打开无报错）
@@ -1051,5 +1165,6 @@
 
   bindEvents();
   renderAll();
+  initCloudSync();
   registerSW();
 })();

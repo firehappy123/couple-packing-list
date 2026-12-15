@@ -164,6 +164,108 @@ button {
   transform: scale(0.95);
 }
 
+/* 顶部云同步胶囊按钮 */
+.sync-pill {
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-sub);
+  white-space: nowrap;
+  transition: transform 0.12s, border-color 0.15s;
+}
+
+.sync-pill:active {
+  transform: scale(0.96);
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #BDB4AD;
+  flex-shrink: 0;
+}
+
+.sync-pill.connected {
+  border-color: rgba(47, 158, 102, 0.35);
+  background: #EFF9F3;
+  color: var(--success);
+}
+
+.sync-pill.connected .sync-dot,
+.sync-dot.connected {
+  background: var(--success);
+}
+
+.sync-pill.syncing .sync-dot,
+.sync-dot.syncing {
+  background: var(--both);
+  animation: pulseDot 1s infinite;
+}
+
+.sync-pill.error {
+  border-color: rgba(201, 59, 59, 0.35);
+  background: #FDECEC;
+  color: #C93B3B;
+}
+
+.sync-pill.error .sync-dot,
+.sync-dot.error {
+  background: #C93B3B;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.sync-status-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+.sync-details {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  background: var(--bg);
+}
+
+.sync-details summary {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-sub);
+  cursor: pointer;
+}
+
+.sync-details-body {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sync-connected-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 /* 主内容区 */
 .main-content {
   flex: 1;
