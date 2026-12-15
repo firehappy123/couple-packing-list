@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="双人行囊" />
+  <title>双人行囊 · 情侣出行物品清单</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="top-bar">
+      <button id="btnTripSwitcher" class="trip-switcher" type="button" title="切换或新建行程">
+        <span id="headerTripEmoji" class="trip-emoji">🚄</span>
+        <div class="trip-meta">
+          <div class="trip-title-row">
+            <span id="headerTripName" class="trip-name">周末短途游</span>
+            <span class="chevron">▾</span>
+          </div>
+          <span id="headerTripDate" class="trip-date">点击切换或管理行程</span>
+        </div>
+      </button>
+
+      <div class="top-actions">
+        <button id="btnShare" class="icon-btn" type="button" title="分享 / 导出 / 导入" aria-label="分享与导入">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+        </button>
+        <button id="btnSettings" class="icon-btn" type="button" title="双人昵称与设置" aria-label="设置">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <!-- Tab 1: 当前清单 -->
+      <section id="viewList" class="view active">
+        <!-- 双人打包进度卡片 -->
+        <div class="progress-card">
+          <div class="progress-top">
+            <div>
+              <div class="progress-label">总打包进度</div>
+              <div class="progress-headline">
+                <span id="totalDoneCount">0</span><span class="progress-slash">/</span><span id="totalItemCount">0</span>
+                <span class="progress-unit">件已备齐</span>
+              </div>
+            </div>
+            <div class="progress-actions">
+              <button id="btnResetChecks" class="chip-btn" type="button" title="重置当前行程所有勾选">重置勾选</button>
+              <button id="btnSaveAsTpl" class="chip-btn" type="button" title="把当前清单保存为可复用模板">存为模板</button>
+            </div>
+          </div>
+
+          <div class="couple-bars">
+            <div class="person-bar me-bar" data-quick-filter="me">
+              <div class="person-bar-head">
+                <span id="labelMeProgress">👦 我</span>
+                <strong id="meProgressText">0/0</strong>
+              </div>
+              <div class="bar-track">
+                <div id="meProgressFill" class="bar-fill me-fill" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="person-bar her-bar" data-quick-filter="her">
+              <div class="person-bar-head">
+                <span id="labelHerProgress">👧 女朋友</span>
+                <strong id="herProgressText">0/0</strong>
+              </div>
+              <div class="bar-track">
+                <div id="herProgressFill" class="bar-fill her-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="unassignedBanner" class="unassigned-banner hidden" role="button" tabindex="0">
+            <span>⚠️ 还有 <strong id="unassignedCount">0</strong> 件物品未分配谁带</span>
+            <span class="banner-link">去认领 →</span>
+          </div>
+        </div>
+
+        <!-- 筛选与搜索 -->
+        <div class="controls-area">
+          <div class="filter-pills" id="filterPills">
+            <button class="pill active" data-filter="all" type="button">全部</button>
+            <button class="pill" data-filter="me" type="button" id="pillMe">我带</button>
+            <button class="pill" data-filter="her" type="button" id="pillHer">她带</button>
+            <button class="pill" data-filter="both" type="button">各自都带</button>
+            <button class="pill" data-filter="unassigned" type="button">待认领</button>
+            <button class="pill" data-filter="unpacked" type="button">未装包</button>
+          </div>
+
+          <div class="search-row">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input id="searchInput" type="search" placeholder="搜索物品或备注..." autocomplete="off" />
+            </div>
+            <label class="toggle-packed">
+              <input id="hidePackedToggle" type="checkbox" />
+              <span>隐藏已装</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 清单列表容器 -->
+        <div id="packingListContainer" class="packing-list"></div>
+
+        <!-- 浮动添加按钮 -->
+        <button id="fabAddItem" class="fab" type="button">
+          <span class="fab-plus">＋</span>
+          <span>添加物品</span>
+        </button>
+      </section>
+
+      <!-- Tab 2: 场景模板库 -->
+      <section id="viewTemplates" class="view">
+        <div class="section-header">
+          <div>
+            <h2>场景模板库</h2>
+            <p class="section-sub">选一个模板一键开新行程，或把物品追加到当前清单</p>
+          </div>
+          <button id="btnNewTemplate" class="primary-sm-btn" type="button">＋ 新建模板</button>
+        </div>
+        <div id="templateGrid" class="card-stack"></div>
+      </section>
+
+      <!-- Tab 3: 我的行程 -->
+      <section id="viewTrips" class="view">
+        <div class="section-header">
+          <div>
+            <h2>出行行程</h2>
+            <p class="section-sub">历史行程可一键复制复用，无需每次重新列清单</p>
+          </div>
+          <button id="btnNewTrip" class="primary-sm-btn" type="button">＋ 新建行程</button>
+        </div>
+        <div id="tripList" class="card-stack"></div>
+      </section>
+    </main>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item active" data-tab="list" type="button">
+        <span class="nav-icon">🎒</span>
+        <span class="nav-label">清单</span>
+      </button>
+      <button class="nav-item" data-tab="templates" type="button">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">模板库</span>
+      </button>
+      <button class="nav-item" data-tab="trips" type="button">
+        <span class="nav-icon">✈️</span>
+        <span class="nav-label">行程</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 弹窗遮罩 -->
+  <div id="modalBackdrop" class="modal-backdrop hidden"></div>
+
+  <!-- 1. 添加 / 编辑物品弹窗 -->
+  <div id="itemModal" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 id="itemModalTitle">添加物品</h3>
+      <button class="close-btn" data-close-modal type="button" aria-label="关闭">✕</button>
+    </div>
+    <form id="itemForm" class="sheet-body">
+      <input type="hidden" id="editItemId" />
+      <div class="form-group">
+        <label for="itemName">物品名称</label>
+        <input id="itemName" type="text" required placeholder="例如：充电宝、防晒霜、换洗衣物" maxlength="40" />
+      </div>
+
+      <div class="form-group">
+        <label>谁来带？</label>
+        <div class="segmented-grid" id="assigneeSelector">
+          <button type="button" class="seg-btn" data-assignee="me" id="segMe">👦 我带</button>
+          <button type="button" class="seg-btn" data-assignee="her" id="segHer">👧 她带</button>
+          <button type="button" class="seg-btn" data-assignee="both">👫 各自都带</button>
+          <button type="button" class="seg-btn" data-assignee="unassigned">❓ 待认领</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>分类</label>
+        <div class="category-grid" id="categorySelector"></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group qty-group">
+          <label>数量</label>
+          <div class="stepper">
+            <button type="button" id="qtyMinus">−</button>
+            <input id="itemQty" type="number" min="1" max="99" value="1" />
+            <button type="button" id="qtyPlus">＋</button>
+          </div>
+        </div>
+        <div class="form-group flex-1">
+          <label for="itemNote">小备注（可选）</label>
+          <input id="itemNote" type="text" placeholder="如：提前充满电 / 托运" maxlength="60" />
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" id="btnDeleteItem" class="danger-btn hidden">删除</button>
+        <button type="submit" class="primary-btn flex-1">保存物品</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 2. 新建 / 编辑行程弹窗 -->
+  <div id="tripModal" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 id="tripModalTitle">新建出行行程</h3>
+      <button class="close-btn" data-close-modal type="button" aria-label="关闭">✕</button>
+    </div>
+    <form id="tripForm" class="sheet-body">
+      <input type="hidden" id="editTripId" />
+      <div class="form-row">
+        <div class="form-group emoji-group">
+          <label for="tripEmoji">图标</label>
+          <input id="tripEmoji" type="text" value="✈️" maxlength="4" />
+        </div>
+        <div class="form-group flex-1">
+          <label for="tripName">行程名称</label>
+          <input id="tripName" type="text" required placeholder="例如：五一青岛海边游" maxlength="30" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="tripDate">出发日期（可选）</label>
+        <input id="tripDate" type="date" />
+      </div>
+      <div class="form-group" id="tripTemplateWrap">
+        <label for="tripTemplateSelect">套用模板</label>
+        <select id="tripTemplateSelect"></select>
+      </div>
+      <div class="sheet-footer">
+        <button type="submit" class="primary-btn flex-1">确认保存</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 3. 分享 / 导出 / 导入弹窗 -->
+  <div id="shareModal" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3>分享与双人互传</h3>
+      <button class="close-btn" data-close-modal type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="share-block">
+        <div class="share-block-title">💬 发到微信直接看</div>
+        <p class="share-desc">生成按「我带 / 她带 / 各自都带」排好版的文字清单，直接粘贴进微信聊天。</p>
+        <button id="btnCopyWechat" class="primary-btn full-width" type="button">一键复制微信清单</button>
+      </div>
+
+      <div class="share-block">
+        <div class="share-block-title">🔗 传给对方导入（口令同步）</div>
+        <p class="share-desc">把当前行程生成一段分享口令发给对方，对方点下面「导入」就能完整同步这份清单。</p>
+        <div class="btn-row">
+          <button id="btnCopyCode" class="secondary-btn flex-1" type="button">复制分享口令</button>
+          <button id="btnExportJson" class="secondary-btn flex-1" type="button">导出 JSON 文件</button>
+        </div>
+      </div>
+
+      <div class="share-block">
+        <div class="share-block-title">📥 导入对方发来的清单</div>
+        <textarea id="importCodeInput" rows="3" placeholder="在这里粘贴对方发来的分享口令（以 PACK1: 开头）..."></textarea>
+        <div class="btn-row">
+          <button id="btnImportCode" class="primary-btn flex-1" type="button">导入为新行程</button>
+          <label class="secondary-btn file-btn">
+            从 JSON 导入
+            <input id="importJsonFile" type="file" accept=".json,application/json" hidden />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 设置弹窗 -->
+  <div id="settingsModal" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3>双人称呼设置</h3>
+      <button class="close-btn" data-close-modal type="button" aria-label="关闭">✕</button>
+    </div>
+    <form id="settingsForm" class="sheet-body">
+      <div class="form-row">
+        <div class="form-group emoji-group">
+          <label for="meEmoji">头像</label>
+          <input id="meEmoji" type="text" maxlength="4" />
+        </div>
+        <div class="form-group flex-1">
+          <label for="meName">你的称呼</label>
+          <input id="meName" type="text" required maxlength="10" placeholder="我" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group emoji-group">
+          <label for="herEmoji">头像</label>
+          <input id="herEmoji" type="text" maxlength="4" />
+        </div>
+        <div class="form-group flex-1">
+          <label for="herName">她的称呼</label>
+          <input id="herName" type="text" required maxlength="10" placeholder="女朋友" />
+        </div>
+      </div>
+      <p class="share-desc">提示：在手机浏览器打开后，点击「分享 → 添加到主屏幕」即可像独立 App 一样使用，数据自动保存在本机。</p>
+      <div class="sheet-footer">
+        <button type="submit" class="primary-btn flex-1">保存称呼</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 5. 新建自定义模板弹窗 -->
+  <div id="templateModal" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 id="templateModalTitle">保存为场景模板</h3>
+      <button class="close-btn" data-close-modal type="button" aria-label="关闭">✕</button>
+    </div>
+    <form id="templateForm" class="sheet-body">
+      <input type="hidden" id="templateSourceMode" value="current" />
+      <div class="form-row">
+        <div class="form-group emoji-group">
+          <label for="tplEmoji">图标</label>
+          <input id="tplEmoji" type="text" value="✨" maxlength="4" />
+        </div>
+        <div class="form-group flex-1">
+          <label for="tplName">模板名称</label>
+          <input id="tplName" type="text" required placeholder="例如：露营过夜 / 看演唱会" maxlength="24" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="tplDesc">简短说明</label>
+        <input id="tplDesc" type="text" placeholder="记录这个模板适合什么场景" maxlength="50" />
+      </div>
+      <div class="sheet-footer">
+        <button type="submit" class="primary-btn flex-1">保存模板</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast 轻提示 -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./templates.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

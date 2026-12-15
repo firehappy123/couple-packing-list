@@ -1,0 +1,17 @@
+{
+  "name": "双人行囊 · 情侣出行清单",
+  "short_name": "双人行囊",
+  "description": "情侣出行物品清单与分工协作工具，支持场景模板、各自都带双人勾选与一键分享。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#FAF8F5",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
