@@ -1,4 +1,4 @@
-const CACHE_NAME = 'couple-packing-v2';
+const CACHE_NAME = 'couple-packing-v3';
 const ASSETS = [
   './',
   './index.html',

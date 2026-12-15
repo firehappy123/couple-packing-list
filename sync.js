@@ -3,9 +3,12 @@ window.CloudSync = (() => {
   const SYNC_CFG_KEY = 'couple_packing_sync_cfg_v1';
   const CLIENT_ID_KEY = 'couple_packing_client_id_v1';
 
-  // 若已配置好默认项目，填在这里后推上 GitHub，两人手机就无需再填 URL 和 Key，只需输入暗号即可
-  const DEFAULT_SUPABASE_URL = '';
-  const DEFAULT_SUPABASE_ANON_KEY = '';
+  // 已内置你的 Supabase 免费版配置，两人手机打开网页只需填同一个房间暗号即可同步
+  const DEFAULT_SUPABASE_URL = 'https://mxhwtmhvvlxbsulfpaqi.supabase.co';
+  const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_klcaoIT0nNNDDngp9UVhrg_IpsVaC0K';
+
+  const normalizeUrl = (u) =>
+    (u || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
 
   const getClientId = () => {
     let id = localStorage.getItem(CLIENT_ID_KEY);
@@ -22,7 +25,7 @@ window.CloudSync = (() => {
     try {
       const saved = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || '{}');
       return {
-        url: (saved.url || DEFAULT_SUPABASE_URL || '').trim().replace(/\/+$/, ''),
+        url: normalizeUrl(saved.url || DEFAULT_SUPABASE_URL),
         anonKey: (saved.anonKey || DEFAULT_SUPABASE_ANON_KEY || '').trim(),
         roomCode: (saved.roomCode || '').trim(),
         enabled: Boolean(saved.enabled && (saved.url || DEFAULT_SUPABASE_URL) && (saved.anonKey || DEFAULT_SUPABASE_ANON_KEY) && saved.roomCode)
@@ -50,7 +53,7 @@ window.CloudSync = (() => {
 
   const saveConfig = (next) => {
     config = Object.assign({}, config, next);
-    config.url = (config.url || DEFAULT_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+    config.url = normalizeUrl(config.url || DEFAULT_SUPABASE_URL);
     config.anonKey = (config.anonKey || DEFAULT_SUPABASE_ANON_KEY || '').trim();
     config.roomCode = (config.roomCode || '').trim();
     config.enabled = Boolean(config.enabled && config.url && config.anonKey && config.roomCode);
@@ -61,12 +64,18 @@ window.CloudSync = (() => {
 
   const isConfigured = () => Boolean(config.url && config.anonKey);
 
-  const getHeaders = (extra = {}) => ({
-    apikey: config.anonKey,
-    Authorization: `Bearer ${config.anonKey}`,
-    'Content-Type': 'application/json',
-    ...extra
-  });
+  const getHeaders = (extra = {}) => {
+    const headers = {
+      apikey: config.anonKey,
+      'Content-Type': 'application/json',
+      ...extra
+    };
+    // 兼容旧版 JWT anon key；新版 sb_publishable_ 密钥仅需 apikey 请求头
+    if (config.anonKey.startsWith('eyJ')) {
+      headers.Authorization = `Bearer ${config.anonKey}`;
+    }
+    return headers;
+  };
 
   const notifyStatus = (status, text) => {
     if (callbacks.onStatusChange) callbacks.onStatusChange(status, text);
@@ -169,7 +178,7 @@ window.CloudSync = (() => {
 
   // 加入/开启房间：若云端已有此暗号，则拉取（或按 mode 覆盖）；若没有则自动上传当前本机数据创建房间
   const connectRoom = async ({ url, anonKey, roomCode, mode = 'auto' }) => {
-    const cleanUrl = (url || DEFAULT_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+    const cleanUrl = normalizeUrl(url || DEFAULT_SUPABASE_URL);
     const cleanKey = (anonKey || DEFAULT_SUPABASE_ANON_KEY || '').trim();
     const cleanRoom = (roomCode || '').trim();
 
