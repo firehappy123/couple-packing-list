@@ -7,6 +7,10 @@ create table if not exists public.packing_rooms (
   updated_by text not null default ''
 );
 
+-- 授予匿名密钥对表的读写权限（新版 Supabase 必需）
+grant usage on schema public to anon;
+grant select, insert, update on public.packing_rooms to anon;
+
 -- 开启行级安全策略（RLS），并允许匿名密钥按房间暗号读写
 alter table public.packing_rooms enable row level security;
 
